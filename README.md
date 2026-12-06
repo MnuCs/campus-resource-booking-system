@@ -1,4 +1,4 @@
-@'
+
 # Campus Resource Booking System (CRBS)
 
 A web system that lets students and staff view, request and manage bookings for university resources such as computer labs, lecture halls, seminar rooms, projectors, school vehicles, sports facilities and innovation hub equipment.
@@ -39,4 +39,3 @@ No direct pushes to main or develop. All changes go through Pull Requests with a
 
 ## Team Lead
 MnuCs organization, repo owner.
-'@ | Set-Content README.md

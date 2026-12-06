@@ -1,4 +1,4 @@
-@'
+
 # System Design and Analysis
 
 All design deliverables live here. Each one has a matching GitHub issue labelled `design`.
@@ -42,4 +42,3 @@ sequenceDiagram
     Database-->>API: User record
     API-->>User: JWT token
 ```
-'@
