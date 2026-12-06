@@ -65,3 +65,13 @@ Commit message starts: `feat:` (new feature), `fix:` (bug fix), `docs:` (documen
 - Testing: tests and bug reports
 - Documentation: manuals and docs
 - Team Lead: merges `develop` into `main` at each milestone
+
+@'
+
+## Design and diagram work
+- Use issues labelled `design`. Put files in docs/design/ (see docs/design/README.md).
+- Branch name: feature/design-your-topic (e.g. feature/design-erd).
+- Commit message: `docs: add use case diagram`.
+- Include the PNG and the editable source file (or Mermaid code) in your PR.
+- Design must agree with the schema and API. Ask the Database and Backend teams to review diagrams that affect them.
+'@ | Add-Content CONTRIBUTING.md
