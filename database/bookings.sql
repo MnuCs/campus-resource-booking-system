@@ -10,7 +10,7 @@ booking_status varchar(20) not null default 'Pending',
 purpose varchar(255) not null,
 admin_note varchar(255) null,
 constraint chk_booking_time check(end_time > start_time),
-constraint chk_booking_status check (booking_status in('Pending', 'Approved', 'Rejected', 'Cancelled'))
+constraint chk_booking_status check (booking_status in('Pending', 'Approved', 'Rejected', 'Cancelled')),
 CONSTRAINT excl_resource_booking_overlap EXCLUDE USING gist (
         resource_id WITH =,
         tstzrange(start_time, end_time) WITH &&

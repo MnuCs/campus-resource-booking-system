@@ -9,6 +9,8 @@ resource_status varchar(20) not null default 'Available',
 resource_image varchar(255) null,
 vehicle_type varchar(20) null,
 specs jsonb not null default '{}':: jsonb,
-constraint chk_resource_type check(resource_type in ('room', 'sports', 'equipments'))
+constraint chk_resource_type check(resource_type in ('room', 'sports', 'equipments', 'vehicle')),
+constraint chk_resource_status check(resource_status in ('Available', 'Unavailable', 'Reserved', 'Under Maintenance')),
+constraint chk_resource_capacity check(resource_capacity > 0)
 );
 
