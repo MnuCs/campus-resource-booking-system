@@ -7,12 +7,12 @@ const sendEmail = require('../utils/sendEmail'); //function to send emails
 //POST /api/auth/register
 exports.register = async (req, res) => {
   try {
-    const { username, email, f_name, m_name, l_name, school, dept, password } = req.body; //read the form data
+    const { username, email, f_name, m_name, l_name, school, dept, password } = req.body; 
     if (!username || !email || !f_name || !l_name || !school || !dept || !password) {
-      return res.status(400).json({ message: 'All fields are required' }); //check if all fields are provided
+      return res.status(400).json({ message: 'All fields are required' }); 
     }
-    if (password.length < 8) {
-      return res.status(400).json({ message: 'Password must be at least 8 characters long' }); //check if password is valid
+    if (password.length < 8 || password.length > 72) {
+      return res.status(400).json({ message: 'Password must be at least 8 and atmost 72 characters long' }); 
     }
     const cleanEmail = email.toLowerCase().trim(); //normalize email
     const emailPattern = /^[A-Za-z0-9._%+-]+@(students\.)?mnu\.ac\.ke$/i; //regex pattern to match MNU email addresses
@@ -65,7 +65,7 @@ exports.login = async (req, res) => {
     const token = jwt.sign(
       { username: user.username, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }
+      { expiresIn: process.env.JWT_EXPIRES_IN || '1d', algorithm: 'HS256' }
     );
     res.json({ 
       token,
@@ -119,8 +119,8 @@ exports.forgotPassword = async (req, res) => {
 exports.resetPassword = async (req, res) => {
   try {
     const { token, newPassword } = req.body; //read token and new password
-    if (!token || !newPassword || newPassword.length < 8) {
-      return res.status(400).json ({ message: 'Invalid request' }); //check if all fields are provided and password is valid
+    if (!token || !newPassword || newPassword.length < 8 || newPassword.length > 72) {
+      return res.status(400).json ({ message: 'Invalid request' }); 
     }
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex'); //hashes the token for security
     const result = await pool.query(
