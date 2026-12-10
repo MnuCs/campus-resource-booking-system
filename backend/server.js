@@ -8,10 +8,12 @@ const path = require('path');
 const resourceRoutes = require('./src/routes/resourceRoutes'); 
 const app = express(); 
 const reportRoutes = require('./src/routes/reportRoutes');
+const notificationRoutes = require('./src/routes/notificationRoutes');
 
 
 app.use(cors({ origin: process.env.CLIENT_URL })); 
 app.use(express.json()); 
+app.use('api/notifications', notificationRoutes);
 app.use('api/reports', reportRoutes);
 app.use('/api/bookings', bookingRoutes); 
 app.use('/api/auth', authRoutes); 

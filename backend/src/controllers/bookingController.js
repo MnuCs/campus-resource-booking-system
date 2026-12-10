@@ -1,4 +1,5 @@
 const pool = require('../config/db'); //database connection
+const notifyBooking = require('../utils/notify');
 const BLOCKED = ['Unavailable', 'Under Maintenance']; //statuses that cannot be booked
 
 function parseData(value) { // turns text into a date, or null if invalid. This is used to validate date inputs from the frontend
@@ -43,6 +44,7 @@ exports.create = async (req, res) => {
       RETURNING *`,
       [resourceId, req.user.username, start.toISOString(), end.toISOString(), cleanPurpose]
     );
+    notifyBooking('received', result.rows[0].booking_id);
     res.status(201).json(result.rows[0]); //return the created booking
   } catch (err) {
     if (err.code === '23P01') { //db blocked an overlapping booking
@@ -177,6 +179,7 @@ exports.cancel = async (req, res) => {
       WHERE booking_id = $1
       RETURNING *`, [id]
     );
+    notifyBooking(status === 'Approved' ? 'approved' : 'rejected', id);
     res.json(result.rows[0]);
   } catch (err) {
     console.error(err);
