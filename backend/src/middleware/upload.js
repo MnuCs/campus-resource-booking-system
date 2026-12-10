@@ -26,10 +26,23 @@ const upload = multer({
   fileFilter,
   limits: { fileSize: 5 * 1024 * 1024 } //sets the maximum file size to 5MB
 });
+function looksLikeImage(filePath) {
+  const fd = fs.openSync(filePath, 'r');
+  const buf = Buffer.alloc(12);
+  fs.readSync(fd, buf, 0, 12, 0);
+  fs.closeSync(fd);
+  const jpg = buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF;
+  const png = buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]));
+  const webp = buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP';
+  return jpg || png || webp;
+}
 
 function uploadPhoto(req, res, next) {
-  upload.single('photo')(req, res, function (err) {
-    if (err) return res.status(400).json({ message: err.message }); //handles errors during file upload
+  upload.single('photo')(req, res, (err) => {
+    if (err) return res.status(400).json({ message: err.message }); 
+    if (req.file && !looksLikeImage(req.file.path)) {
+      fs.unlink(req.file.path, () => {});
+    }
     next(); //continue to the controller if no errors
   });
 }

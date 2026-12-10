@@ -1,4 +1,4 @@
-const jwt = require('jsonwebtoken'); //verifies login tokens
+const jwt = require('jsonwebtoken');
 function authenticate(req, res, next) {
   const header = req.headers.authorization; //get the authorization header
   if ( !header || !header.startsWith('Bearer ')) { //check if it exists and starts with Bearer
@@ -6,7 +6,7 @@ function authenticate(req, res, next) {
   }
   const token = header.split(' ')[1]; //get the token part
   try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET); //decode {id, role}
+    req.user = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] }); //decode {id, role}
     next();
   } catch (err) {
     return res.status(401).json({ message: 'Invalid or expired token' }); //bad token
