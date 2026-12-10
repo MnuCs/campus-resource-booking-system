@@ -179,7 +179,7 @@ exports.cancel = async (req, res) => {
       WHERE booking_id = $1
       RETURNING *`, [id]
     );
-    notifyBooking(status === 'Approved' ? 'approved' : 'rejected', id);
+        notifyBooking('cancelled', id);
     res.json(result.rows[0]);
   } catch (err) {
     console.error(err);
@@ -208,6 +208,7 @@ exports.review = async (req, res) => {
     if (result.rows.length === 0) {
       return res.status(404).json({ message: 'Booking was already reviewed' });
     }
+    notifyBooking(status === 'Approved' ? 'approved' : 'rejected', id);
     res.json(result.rows[0]);
   } catch (err) {
     console.error(err);
