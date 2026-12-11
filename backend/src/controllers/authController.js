@@ -46,12 +46,13 @@ exports.register = async (req, res) => {
 //POST /api/auth/login
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body; // read the form data
-    if (!email || !password) {
-      return res.status(400).json({ message: 'Email and password are required' }); //check if all fields are provided
+    const { email, username, password } = req.body;       // frontend may send either one
+    const identifier = String(email || username || '').toLowerCase().trim(); // what the user typed
+    if (!identifier || !password) {
+      return res.status(400).json({ message: 'Username or email and password are required' });
     }
-    const result =  await pool.query(
-      'SELECT * FROM users WHERE email =$1', [email.toLowerCase().trim()]
+    const result = await pool.query(
+      'SELECT * FROM users WHERE lower(email) = $1 OR lower(username) = $1', [identifier]
     );
     const user = result.rows[0];
     if (!user) {
