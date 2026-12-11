@@ -63,8 +63,11 @@ exports.login = async (req, res) => {
       return res.status(401).json({ message: 'Invalid email or password' }); //check if password is correct
 
     }
+
+    // Use user_role from the database so the JWT role matches the
+    // role returned by the login API and checked by authorization middleware.
     const token = jwt.sign(
-      { username: user.username, role: user.role },
+      { username: user.username, role: user.user_role },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '1d', algorithm: 'HS256' }
     );
