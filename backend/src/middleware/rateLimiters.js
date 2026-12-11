@@ -1,4 +1,4 @@
-const rateLimit = require('express-rate-limit') //counts requests per ip
+const { rateLimit } = require('express-rate-limit');
 
 function make(windowMs, limit, message, extra = {}) {
   return rateLimit({
