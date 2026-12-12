@@ -2,11 +2,25 @@ const pool = require('../config/db');
 
 const DAY_MS = 24 * 60 * 60 * 1000; //milliseconds in a day
 
+function parseDate(value, isTo = false) {
+  if (typeof value !== 'string') return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const utcStart = new Date(`${value}T00:00:00Z`);
+    if (isNaN(utcStart.getTime()) || utcStart.toISOString().slice(0, 10) !== value) return null;
+    const date = isTo ? new Date(utcStart.getTime() + DAY_MS).toISOString().slice(0, 10) : value;
+    return new Date(`${date}T00:00:00+03:00`);
+  }
+  const date = new Date(value);
+  return isNaN(date.getTime()) ? null : date;
+}
+
 function getRange(query) {
-  const to = query.to ? new Date(query.to) : new Date();
-  const from = query.from ? new Date(query.from) : new Date(to.getTime() - 30 * DAY_MS); //default to 30 days before 'to'
-  if (isNaN(from.getTime()) || isNaN(to.getTime())) {
-    return { error: 'from and to must be valid dates in YYYY-MM-DD format' };
+  const to = query.to ? parseDate(query.to, true) : new Date();
+  const from = query.from
+    ? parseDate(query.from)
+    : to ? new Date(to.getTime() - 30 * DAY_MS) : null; //default to 30 days before 'to'
+  if (!from || !to || isNaN(from.getTime()) || isNaN(to.getTime())) {
+    return { error: 'from and to must be valid date-only or ISO date values' };
   }
   if (from >= to) return { error: 'from date must be before to date' };
   return { from, to };
@@ -57,8 +71,8 @@ exports.stats = async (req, res) => {
       [f, t]
     );
     const over = await pool.query(
-      `SELECT to_char(date_trunc($3::text, start_time AT TIME ZONE 'Africa/Nairobi), 'YYYY-MM-DD') AS period,
-              COUNT(*) ::int AS count
+      `SELECT to_char(date_trunc($3::text, start_time AT TIME ZONE 'Africa/Nairobi'), 'YYYY-MM-DD') AS period,
+              COUNT(*) ::int AS count,
               COUNT(*) FILTER (WHERE booking_status = 'Pending')::int AS pending,
               COUNT(*) FILTER (WHERE booking_status = 'Approved')::int AS approved,
               COUNT(*) FILTER (WHERE booking_status = 'Rejected')::int AS rejected,
@@ -109,12 +123,13 @@ exports.utilization = async (req, res) => {
     booked_hours: Math.round(row.booked_hours * 10) / 10,
     utilization_percent: Math.min(100, Math.round((row.booked_hours / availableHours) * 1000) / 10), 
   }));
-  resources.sort((a, b) => b.utilization_percent); //busiest first
+  resources.sort((a, b) => b.utilization_percent - a.utilization_percent); //busiest first
   res.json({
     from: range.from,
     to: range.to,
     hours_per_day: hoursPerDay,
     available_hours_per_resource: Math.round(availableHours * 10) / 10,
+    note: 'Utilization percentage is an estimate based on hours_per_day, not actual availability schedules.',
     resources,
   });
   } catch (err) {

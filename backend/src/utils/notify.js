@@ -1,5 +1,7 @@
 const pool = require('../config/db');
 const sendEmail = require('./sendEmail');
+const pending = new Set();
+
 function fmt(date) {
   return new Date(date).toLocaleString('en-KE', {
     timeZone: 'Africa/Nairobi', dateStyle: 'medium', timeStyle: 'short',
@@ -33,7 +35,7 @@ const EVENTS = {
   }),
 };
 
-async function notifyBooking(event, bookingId) {  //call this function after a booking event
+async function sendBookingNotification(event, bookingId) {
   try {
     const result = await pool.query(
       `SELECT b.*, r.resource_name, u.email, u.full_name
@@ -61,5 +63,14 @@ async function notifyBooking(event, bookingId) {  //call this function after a b
   }
 
 }
+
+function notifyBooking(event, bookingId) {
+  const promise = sendBookingNotification(event, bookingId);
+  pending.add(promise);
+  promise.then(() => pending.delete(promise), () => pending.delete(promise));
+  return promise;
+}
+
+notifyBooking.idle = () => Promise.allSettled([...pending]);
 
 module.exports = notifyBooking;

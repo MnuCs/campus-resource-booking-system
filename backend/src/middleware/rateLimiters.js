@@ -7,6 +7,7 @@ function make(windowMs, limit, message, extra = {}) {
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     message: { message },
+    skip: () => process.env.NODE_ENV === 'test',
     ...extra,
   });
 }

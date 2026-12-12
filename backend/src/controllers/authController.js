@@ -104,7 +104,7 @@ exports.forgotPassword = async (req, res) => {
       await pool.query( 'DELETE FROM password_resets WHERE user_id = $1', [user.username]);
       await pool.query(
         `INSERT INTO password_resets (user_id, token_hash, expires_at)
-        VALUES ($1, $2, NOW() + INTERVAL '1 hour)`,
+        VALUES ($1, $2, NOW() + INTERVAL '1 hour')`,
         [user.username, tokenHash]
       );
       const link = `${process.env.CLIENT_URL}/reset-password/${token}`;
