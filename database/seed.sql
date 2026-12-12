@@ -1,12 +1,24 @@
 BEGIN;
--- =====================================================
--- CRBS (Campus Resource Booking System)
--- Sample Seed Data
--- Purpose: Insert sample records for database testing
--- =====================================================
 
--- Connect to the testing database before running this file.
--- Database: crbs_seed_test
+DO $$
+BEGIN
+    IF current_database() NOT ILIKE '%test%'
+       AND current_database() NOT ILIKE '%seed%' THEN
+        RAISE EXCEPTION
+            'Seed script can only run on a test or seed database. Current database: %',
+            current_database();
+    END IF;
+END $$;
+
+TRUNCATE TABLE
+    notifications,
+    bookings,
+    password_resets,
+    resources,
+    users
+RESTART IDENTITY CASCADE;
+
+
 -- =====================================================
 -- 1. SAMPLE USERS
 -- =====================================================
@@ -14,9 +26,7 @@ BEGIN;
 INSERT INTO users (
     username,
     email,
-    f_name,
-    m_name,
-    l_name,
+    full_name,
     school,
     dept,
     user_role,
@@ -26,40 +36,35 @@ VALUES
 (
     'admin01',
     'admin01@mnu.ac.ke',
-    'Amina',
-    NULL,
-    'Hassan',
+    'Amina Hassan',
     'SPAS',
-    'CIT',
+    'DCIT',
     'Admin',
-    '$2b$10$J6uJe5XpbPq1ia9HyS3k6.cuV1QpBQ5p60b2gjKjDgTqtCZQD5rJW'
+    '$2b$10$Ue1WYXzpE0iizjiJ.P5eaeEgTvofHG0HLbDn.6VK/2pM/NuRJSUga'
 ),
 (
     'staff01',
     'staff01@mnu.ac.ke',
-    'John',
-    NULL,
-    'Karua',
+    'John Karua',
     'SPAS',
-    'CIT',
+    'DCIT',
     'Staff',
-    '$2b$10$J6uJe5XpbPq1ia9HyS3k6.cuV1QpBQ5p60b2gjKjDgTqtCZQD5rJW'
+    '$2b$10$Ue1WYXzpE0iizjiJ.P5eaeEgTvofHG0HLbDn.6VK/2pM/NuRJSUga'
 ),
 (
     'student01',
     '2223.2025@students.mnu.ac.ke',
-    'Faith',
-    NULL,
-    'Junior',
+    'Faith Junior',
     'SPAS',
-    'CIT',
+    'DCIT',
     'User',
-    '$2b$10$J6uJe5XpbPq1ia9HyS3k6.cuV1QpBQ5p60b2gjKjDgTqtCZQD5rJW'
+    '$2b$10$Ue1WYXzpE0iizjiJ.P5eaeEgTvofHG0HLbDn.6VK/2pM/NuRJSUga'
 );
+
+
 -- =====================================================
 -- 2. SAMPLE RESOURCES
 -- =====================================================
-
 INSERT INTO resources (
     resource_name,
     resource_type,
@@ -111,6 +116,7 @@ VALUES
     'Minibus',
     '{"air_conditioning": true}'
 );
+
 -- =====================================================
 -- 3. SAMPLE BOOKINGS
 -- =====================================================
@@ -148,10 +154,11 @@ VALUES
     'Pending',
     'Football practice'
 );
+
+
 -- =====================================================
 -- 4. SAMPLE NOTIFICATIONS
 -- =====================================================
-
 INSERT INTO notifications (
     user_id,
     booking_id,
@@ -164,7 +171,7 @@ VALUES
 (
     'student01',
     (SELECT booking_id FROM bookings WHERE purpose = 'Study group meeting'),
-    'booking_reminder',
+    'system',
     'Booking Request Received',
     'Your request for Lecture Room 1 has been received.',
     FALSE
@@ -185,4 +192,5 @@ VALUES
     'Your Football Field booking request is pending approval.',
     FALSE
 );
+
 COMMIT;
