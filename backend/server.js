@@ -26,6 +26,8 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api/resources', resourceRoutes); 
 app.use(notFound);
 app.use(errorHandler)
-const PORT = process.env.PORT || 5000; 
-app.listen (PORT, () => console.log(`Your backend server is running on port ${PORT}`)); 
-
+const PORT = process.env.PORT || 5000;
+if (require.main === module) {                   // only listen when run directly, not under tests
+  app.listen(PORT, () => console.log(`Your backend server is running on port ${PORT}`));
+}
+module.exports = app;                            // tests import the app

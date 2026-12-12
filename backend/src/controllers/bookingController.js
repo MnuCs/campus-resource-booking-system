@@ -48,7 +48,7 @@ exports.create = async (req, res) => {
     res.status(201).json(result.rows[0]); //return the created booking
   } catch (err) {
     if (err.code === '23P01') { //db blocked an overlapping booking
-      return res.status(400).json({ message: 'This resource is already booked for the selected time range' });
+      return res.status(409).json({ message: 'This resource is already booked for the selected time range' });
     }
     console.error(err);
     res.status(500).json({ message: 'Internal server error' });
@@ -62,7 +62,7 @@ exports.getMine = async (req, res) => {
     let where = 'WHERE b.user_id = $1';
     if (req.query.status) {
       values.push(req.query.status);
-      where += `AND b.booking_status = $${values.length}`; //filter by status if provided
+          where += ` AND b.booking_status = $${values.length}`; //filter by status if provided
     }
     const result = await pool.query(
       `SELECT b.*, r.resource_name, r.resource_location
@@ -179,7 +179,7 @@ exports.cancel = async (req, res) => {
       WHERE booking_id = $1
       RETURNING *`, [id]
     );
-    notifyBooking(status === 'Approved' ? 'approved' : 'rejected', id);
+        notifyBooking('cancelled', id);
     res.json(result.rows[0]);
   } catch (err) {
     console.error(err);
@@ -208,6 +208,7 @@ exports.review = async (req, res) => {
     if (result.rows.length === 0) {
       return res.status(404).json({ message: 'Booking was already reviewed' });
     }
+        notifyBooking(status === 'Approved' ? 'approved' : 'rejected', id);
     res.json(result.rows[0]);
   } catch (err) {
     console.error(err);
