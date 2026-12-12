@@ -1,6 +1,7 @@
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
 const pool = require('../src/config/db');
+const notifyBooking = require('../src/utils/notify');
 
 jest.mock('../src/utils/sendEmail', () => jest.fn().mockResolvedValue()); // never send real emails
 
@@ -45,7 +46,10 @@ beforeAll(async () => {
     `INSERT INTO resources (resource_name, resource_type, resource_description, resource_location, resource_capacity)
      VALUES ('Test Room', 'room', 'Room for tests', 'Block A', 30)`);
 });
-beforeEach(() => pool.query('TRUNCATE notifications, bookings RESTART IDENTITY CASCADE'));
+afterEach(async () => {
+  await notifyBooking.idle();
+  await pool.query('TRUNCATE notifications, bookings RESTART IDENTITY CASCADE');
+});
 afterAll(() => pool.end());
 
 describe('creating bookings', () => {

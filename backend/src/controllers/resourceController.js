@@ -145,6 +145,7 @@ exports.update = async (req, res) => {
     resource.resource_location,
     resource.resource_capacity,
     resource.resource_status,
+    newImage || old.resource_image,
     resource.vehicle_type,
     JSON.stringify(resource.specs),
     id

@@ -41,7 +41,12 @@ function uploadPhoto(req, res, next) {
   upload.single('photo')(req, res, (err) => {
     if (err) return res.status(400).json({ message: err.message }); 
     if (req.file && !looksLikeImage(req.file.path)) {
-      fs.unlink(req.file.path, () => {});
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch (unlinkErr) {
+        console.error('Failed to delete rejected upload:', unlinkErr);
+      }
+      return res.status(400).json({ message: 'Uploaded file is not a valid image.' });
     }
     next(); //continue to the controller if no errors
   });

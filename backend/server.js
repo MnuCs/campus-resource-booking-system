@@ -1,4 +1,4 @@
-require('dotenv').config(); 
+require('dotenv').config({ quiet: true });
 require('./src/config/checkEnv');
 
 const  { notFound, errorHandler } = require('./src/middleware/errorHandler');

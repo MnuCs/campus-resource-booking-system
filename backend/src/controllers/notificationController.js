@@ -11,7 +11,7 @@ exports.getMine = async (req, res) => {
     const result = await pool.query(
       `SELECT * FROM notifications ${where}
       ORDER BY created_at DESC LIMIT $2 OFFSET $3`,  //newest first
-      [req.uer,username, limit, offset]
+      [req.user.username, limit, offset]
     );
     res.json(result.rows);
   } catch (err) {
