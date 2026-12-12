@@ -26,7 +26,7 @@ export default function TopBar() {
     <header className="top">
       <b className="brand"><span className="crest">M</span><span className="brand-name">MNUC Booking</span></b>
       <nav>{links.map(([to, l]) => <NavLink key={to} to={to}>{l}</NavLink>)}</nav>
-      <div className="bellw" ref={ref}>
+      <div className="bell-wrap" ref={ref}>
         <button className="bell" aria-label={`Notifications, ${unread} unread`} onClick={() => { if (!open) load(); setOpen(!open); }}>
           🔔{unread > 0 && <span className="badge">{unread}</span>}
         </button>

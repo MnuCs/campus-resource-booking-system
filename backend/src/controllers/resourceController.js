@@ -2,10 +2,10 @@ const fs = require('fs');
 const path = require('path');
 const pool = require('../config/db'); //database connection
 
-const TYPES =  ['room', 'sports', 'equipment', 'vehicle'];
+const TYPES =  ['room', 'sports', 'equipments', 'vehicle'];
 const STATUSES = ['Available', 'Unavailable', 'Reserved', 'Under Maintenance'];
 
-function removeFile(imagepath) {
+function removeFile(imagePath) {
   if (!imagePath) return; //if no image path is provided, do nothing
   const full = path.join(__dirname, '../../', imagePath);
   fs.unlink(full, () => {}); //delete the file, ignore errors (fire and forget)
