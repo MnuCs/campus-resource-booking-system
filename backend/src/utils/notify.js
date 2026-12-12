@@ -36,7 +36,7 @@ const EVENTS = {
 async function notifyBooking(event, bookingId) {  //call this function after a booking event
   try {
     const result = await pool.query(
-      `SELECT b.*, r.resource_name, u.email, u.f_name
+      `SELECT b.*, r.resource_name, u.email, u.full_name
       FROM bookings b
       JOIN resources r ON r.id_no = b.resource_id
       JOIN users u ON u.username = b.user_id
@@ -51,7 +51,7 @@ async function notifyBooking(event, bookingId) {  //call this function after a b
       [b.user_id, b.booking_id, n.type, n.title, n.message]
     );
     try {
-      await sendEmail(b.email, `CRBS: ${n.title}`, `Hello ${b.f_name}, \n\n${n.message}\n\nCRBS Team`);
+      await sendEmail(b.email, `CRBS: ${n.title}`, `Hello ${b.full_name}, \n\n${n.message}\n\nCRBS Team`);
     } catch (mailErr) {
       console.error('Email failed:', mailErr.message);
     }

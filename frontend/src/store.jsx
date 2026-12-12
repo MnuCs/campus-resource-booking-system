@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { clearToken } from './api.js';
 
 export const iso = (o) => { const t = new Date(); t.setDate(t.getDate() + o); return t.toISOString().slice(0, 10); };
 export const TODAY = iso(0);
@@ -52,7 +53,12 @@ const NOTES = [
 const Ctx = createContext(null);
 
 export function StoreProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [user, setUserState] = useState(null);
+  const setUser = useCallback((u) => { if (!u) clearToken(); setUserState(u); }, []);
+  useEffect(() => {
+    const out = () => setUserState(null);
+    window.addEventListener('auth-expired', out);
+  }, []);
   const [pending, setPending] = useState(null);
   const [resources, setResources] = useState(RESOURCES);
   const [bookings, setBookings] = useState(seedBookings);

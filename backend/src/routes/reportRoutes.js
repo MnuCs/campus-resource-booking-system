@@ -4,7 +4,7 @@ const { authenticate, authorize } = require('../middleware/auth');
 
 const router = express.Router();
 
-router.use(authenticate, authorize('Admin')); //evry report route is admin only
+router.use(authenticate, authorize('Admin')); //every report route is admin only
 
 router.get('/getMostUsed', ctrl.getMostUsed);
 router.get('/stats', ctrl.stats);

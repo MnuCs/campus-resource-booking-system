@@ -94,7 +94,7 @@ exports.getAll = async (req, res) => {
     }
     const where = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
     const result = await pool.query(
-      `SELECT b.*, r.resource_name, u.f_name, u.l_name, u.email
+      `SELECT b.*, r.resource_name, u.full_name, u.email
       FROM bookings b
       JOIN resources r ON r.id_no = b.resource_id
       JOIN users u ON u.username = b.user_id
@@ -115,7 +115,7 @@ exports.getOne = async (req, res) => {
     const id = Number(req.params.id); 
     if (!Number.isInteger(id)) return res.status(400).json({ message: 'Invalid booking ID' }); //validate the ID
     const result = await pool.query(
-      `SELECT b.*, r.resource_name, r.resource_location, u.f_name, u.l_name, u.email
+      `SELECT b.*, r.resource_name, r.resource_location, u.full_name, u.email
       FROM bookings b
       JOIN resources r ON r.id_no = b.resource_id
       JOIN users u ON u.username = b.user_id
