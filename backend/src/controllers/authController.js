@@ -7,76 +7,80 @@ const sendEmail = require('../utils/sendEmail'); //function to send emails
 //POST /api/auth/register
 exports.register = async (req, res) => {
   try {
-    const { username, email, f_name, m_name, l_name, school, dept, password } = req.body; 
-    if (!username || !email || !f_name || !l_name || !school || !dept || !password) {
-      return res.status(400).json({ message: 'All fields are required' }); 
+    const { full_name, email, password } = req.body;
+    const name = String(full_name || '').replace(/\s+/g, ' ').trim();
+    const cleanEmail = String(email || '').toLowerCase().trim();
+    if (!name || !cleanEmail || typeof password !== 'string' || !password) {
+      return res.status(400).json({ message: 'Full name, school email and password are required' });
+    }
+    if (name.length < 2 || name.length > 60 || !/^[\p{L}\s'.-]*$/u.test(name)){
+      return res.status(400).json({ message: 'Enter your full name (letters only, up to 60 characters)' });
+    }
+    if (cleanEmail.length > 40 || !/^[A-Za-z0-9._%+-]+@(students\.)?mnu\.ac\.ke$/i.test(cleanEmail)) {
+      return res.status(400).json({ message: 'Use your school address' });
     }
     if (password.length < 8 || password.length > 72) {
-      return res.status(400).json({ message: 'Password must be at least 8 and atmost 72 characters long' }); 
+      return res.status(400).json({ message: 'Please choose a stronger password, at least 8 characters' });
     }
-    const cleanEmail = email.toLowerCase().trim(); //normalize email
-    const emailPattern = /^[A-Za-z0-9._%+-]+@(students\.)?mnu\.ac\.ke$/i; //regex pattern to match MNU email addresses
-    if (!emailPattern.test(cleanEmail)) {
-      return res.status(400).json ({ message: 'Email must be a valid MNU email address' }); //check if email is valid
-    }
-    if (username.trim().length > 20 || cleanEmail.length > 40 || f_name.trim().length > 15 || (m_name && m_name.trim().length > 15) || l_name.trim().length > 15 || school.trim().length > 4 || dept.trim().length > 4) {
-      return res.status(400).json ({ message: 'One or more fields exceed the maximum allowed length' }); //check if any field exceeds max length 
+    const username = cleanEmail.split('@')[0];
+    if (username.length > 20) {
+      return res.status(400).json({ message: 'This email is too long to register. Contact an administrator'});
     }
     const exists = await pool.query(
-      'SELECT 1 FROM users WHERE username = $1 OR email = $2', [username.trim(), cleanEmail]
+      'SELECT 1 FROM users WHERE email = $1 OR username = $2', [cleanEmail, username]
     );
-    if (exists.rows.length > 0){
-      return res.status(400).json ({ message: 'Username or email already exists' });
+    if  (exists.rows.length > 0) {
+      return res.status(409).json({ message: 'An account with this email already exists, please log in to that account using this email and your password' });
     }
-    const hash = await bcrypt.hash(password, 10); //hash the password
+    const hash = await bcrypt.hash(password, 10);
     const result = await pool.query(
-      `INSERT INTO users (username, email, f_name, m_name, l_name, school, dept, password_hash)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-      RETURNING username, email, f_name, m_name, l_name, school, dept, user_role`,
-      [username.trim(), cleanEmail, f_name.trim(), m_name ? m_name.trim() : null, l_name.trim(), school.trim(), dept.trim(), hash]
+      `INSERT INTO users (username, email, full_name, password_hash)
+      VALUES ($1, $2, $3, $4)
+      RETURNING username, email, full_name, user_role AS role`,
+      [username, cleanEmail, name, hash]
     );
-    res.status(201).json ({ message: 'User registered successfully', user: result.rows[0] });
-
+    res.status(201).json({ message: 'User registered successfully', user: result.rows[0] });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Server error' });
-  }
+    if (err.code === '23505') {
+      return res.status(409).json({ message: 'An account with this email already exists'});
+    }
+  console.error(err);
+  res.status(500).json({ message: 'Internal server error' });
+}
 };
 
 //POST /api/auth/login
 exports.login = async (req, res) => {
   try {
-    const { email, username, password } = req.body;       // frontend may send either one
-    const identifier = String(email || username || '').toLowerCase().trim(); // what the user typed
-    if (!identifier || !password) {
-      return res.status(400).json({ message: 'Username or email and password are required' });
+    const { email, password } = req.body;
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+      return res.status(400).json({ message: 'Email and password are required' });
     }
     const result = await pool.query(
-      'SELECT * FROM users WHERE lower(email) = $1 OR lower(username) = $1', [identifier]
+      'SELECT * FROM users WHERE email = $1', [email.toLocaleLowerCase().trim()]
     );
     const user = result.rows[0];
     if (!user) {
-      return res.status(401).json ({ message: 'Invalid email or password' }); //check if user exists
+      return res.status(401).json({ message: 'Invalid email or password' });
     }
-    const ok = await bcrypt.compare(password, user.password_hash); //compare to hash
+    const ok = await bcrypt.compare(password, user.password_hash);
     if (!ok) {
-      return res.status(401).json({ message: 'Invalid email or password' }); //check if password is correct
-
+      return res.status(401).json({ message: 'Invalid email or password' });
     }
     const token = jwt.sign(
-      { username: user.username, role: user.role },
+      { username: user.username, role: user.user_role },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '1d', algorithm: 'HS256' }
     );
-    res.json({ 
+    res.json({
       token,
-      user: { username: user.username, f_name: user.f_name, l_name: user.l_name, email: user.email, role: user.user_role},
+      user: { username: user.username, email: user.email, full_name: user.full_name, role: user.user_role },
     });
-  } catch(err){
+  } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    res.status(500).json({ message: 'Internal server error' });
   }
-};  
+};
 
 // POST /api/auth/logout
 exports.logout = (req, res) => {
@@ -149,11 +153,12 @@ exports.resetPassword = async (req, res) => {
 exports.me = async (req, res) => {
   try {
     const result = await pool.query(
-      'SELECT username, email, f_name, m_name, l_name, school, dept, user_role FROM users WHERE  username = $1', [req.user.username]
+      'SELECT username, email, full_name, school, dept, user_role AS role FROM users WHERE username = $1',
+      [req.user.username]
     );
     res.json(result.rows[0]);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    res.status(500).json({ message: 'Internal server error '});
   }
 };

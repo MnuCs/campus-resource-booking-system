@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../store.jsx';
+import { request, setToken, toUser } from '../api.js';
 
 const Card = ({ title, sub, children }) => (
   <div className="auth card">
@@ -14,102 +15,100 @@ const Card = ({ title, sub, children }) => (
 export function Login() {
   const { setUser } = useStore();
   const nav = useNavigate();
-  const [u, setU] = useState('');
+  const [email, setEmail] = useState('');
   const [p, setP] = useState('');
-  const submit = (e) => {
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
     e.preventDefault();
-    setUser({ name: u, first: u, role: u.trim().toLowerCase() === 'admin' ? 'admin' : 'student' });
-    nav('/dashboard');
+    setErr('');
+    setBusy(true);
+    try {
+      const data = await request('/api/auth/login', {
+        method: 'POST',
+        auth: false,
+        body: { email: email.trim(), password: p },
+      });
+      setToken(data.token);
+      setUser(toUser(data.user));
+      nav('/dashboard');
+    } catch (ex) {
+      setErr(ex.message);
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <Card title="MNUC Campus Booking Platform" sub="Sign in to book campus resources.">
       <form onSubmit={submit}>
-        <label>Username<input value={u} onChange={(e) => setU(e.target.value)} placeholder="Admission Number" required /></label>
-        <label>Password<input type="password" value={p} onChange={(e) => setP(e.target.value)} required /></label>
+        <label>School email
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+            placeholder="1234.5678@students.mnu.ac.ke" autoComplete="username" required />
+        </label>
+        <label>Password
+          <input type="password" value={p} onChange={(e) => setP(e.target.value)}
+            autoComplete="current-password" required />
+        </label>
         <div className="right"><Link to="/forgot-password">Forgot password?</Link></div>
-        <button className="w">Login</button>
+        {err && <p className="field-err" role="alert">{err}</p>}
+        <button className="w" disabled={busy}>{busy ? 'Signing in…' : 'Login'}</button>
       </form>
       <p className="muted center">Don’t have an account? <Link to="/register">Create an account</Link></p>
-      <p className="muted">Demo: username “admin” opens the admin view.</p>
     </Card>
   );
 }
 
 export function Register() {
-  const { setPending } = useStore();
+  const { toast } = useStore();
   const nav = useNavigate();
+  const [f, setF] = useState({ name: '', email: '', password: '', confirm: '' });
   const [busy, setBusy] = useState(false);
-  const [f, setF] = useState({ email: '', first: '', middle: '', surname: '', username: '', password: '', confirm: '', school: '', dept: '', role: '' });
-  const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value, ...(k === 'school' ? { dept: '' } : {}) }));
+  const [err, setErr] = useState('');
+  const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
   const mismatch = f.confirm !== '' && f.confirm !== f.password;
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     if (f.password !== f.confirm) return;
+    setErr('');
     setBusy(true);
-    setPending({ ...f, role: f.role.toLowerCase() });
-    setTimeout(() => nav('/verify'), 700);
+    try {
+      await request('/api/auth/register', {
+        method: 'POST',
+        auth: false,
+        body: { full_name: f.name.trim(), email: f.email.trim(), password: f.password },
+      });
+      toast('Account created. Please log in.');
+      nav('/login');
+    } catch (ex) {
+      setErr(ex.message);
+    } finally {
+      setBusy(false);
+    }
   };
-  const field = (k, label, props = {}) => (
-    <label>{label}<input value={f[k]} onChange={set(k)} required={k !== 'middle'} {...props} /></label>
-  );
   return (
     <Card title="Create an account">
       <form onSubmit={submit}>
-        {field('email', 'Email', { type: 'email', placeholder: '1234.5678@students.mnu.ac.ke' })}
-        {field('first', 'First name')}
-        {field('middle', 'Middle name (optional)')}
-        {field('surname', 'Surname')}
-        {field('username', 'Username', { placeholder: 'Admission Number' })}
-        {field('password', 'Password', { type: 'password', minLength: 8, autoComplete: 'new-password' })}
-        {field('confirm', 'Confirm password', { type: 'password', autoComplete: 'new-password', 'aria-invalid': mismatch })}
+        <label>Full name
+          <input value={f.name} onChange={set('name')} placeholder="e.g. Jane Wanjiru"
+            autoComplete="name" maxLength={60} required />
+        </label>
+        <label>School email
+          <input type="email" value={f.email} onChange={set('email')}
+            placeholder="1234.5678@students.mnu.ac.ke" autoComplete="username" required />
+        </label>
+        <label>Password
+          <input type="password" value={f.password} onChange={set('password')}
+            minLength={8} maxLength={72} autoComplete="new-password" required />
+        </label>
+        <label>Confirm password
+          <input type="password" value={f.confirm} onChange={set('confirm')}
+            autoComplete="new-password" aria-invalid={mismatch} required />
+        </label>
         {mismatch && <p className="field-err" role="alert">Passwords don’t match.</p>}
-        <label>School
-          <select value={f.school} onChange={set('school')} required>
-            <option value="">Select school</option>
-            {['SPAS', 'SBEH', 'SHS'].map((s) => <option key={s}>{s}</option>)}
-          </select>
-        </label>
-        {f.school === 'SPAS' && (
-          <label>Department
-            <select value={f.dept} onChange={set('dept')} required>
-              <option value="">Select department</option><option>DCIT</option><option>DEHES</option>
-            </select>
-          </label>
-        )}
-        <label>Role
-          <select value={f.role} onChange={set('role')} required>
-            <option value="">Select role</option>
-            {['Student', 'Staff', 'Admin'].map((r) => <option key={r}>{r}</option>)}
-          </select>
-        </label>
+        {err && <p className="field-err" role="alert">{err}</p>}
         <button className="w" disabled={busy || mismatch}>{busy ? 'Registering…' : 'Register'}</button>
       </form>
       <p className="muted center">Already have an account? <Link to="/login">Login</Link></p>
-    </Card>
-  );
-}
-
-export function Verify() {
-  const { pending, setPending, setUser, notify, toast } = useStore();
-  const nav = useNavigate();
-  const [code, setCode] = useState('');
-  if (!pending) return <Navigate to="/register" replace />;
-  const submit = (e) => {
-    e.preventDefault();
-    setUser({ name: pending.username, first: pending.first, role: pending.role });
-    setPending(null);
-    notify('Welcome', 'Your account is verified.');
-    toast('Email verified');
-    nav('/dashboard');
-  };
-  return (
-    <Card title="Verify your email" sub={`Enter the 6-digit code sent to ${pending.email}. Demo: any 6 digits.`}>
-      <form onSubmit={submit}>
-        <input className="code" inputMode="numeric" maxLength={6} pattern="\d{6}" placeholder="000000" required aria-label="Verification code"
-          value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
-        <button className="w">Verify</button>
-      </form>
-      <p className="muted">Didn’t get it? <button className="ghost sm" onClick={() => toast('New code sent')}>Resend code</button></p>
     </Card>
   );
 }

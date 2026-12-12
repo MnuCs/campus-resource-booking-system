@@ -1,7 +1,7 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { isUp, useStore } from './store.jsx';
 import TopBar from './components/TopBar.jsx';
-import { Forgot, Login, Register, Verify } from './pages/Auth.jsx';
+import { Forgot, Login, Register } from './pages/Auth.jsx';
 import Resources from './pages/Resources.jsx';
 import { Approvals, Book, MyBookings } from './pages/Bookings.jsx';
 import Reports from './pages/Reports.jsx';
@@ -38,7 +38,6 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/verify" element={<Verify />} />
           <Route path="/forgot-password" element={<Forgot />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>

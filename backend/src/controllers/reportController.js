@@ -97,7 +97,7 @@ exports.utilization = async (req, res) => {
       FROM resources r
       LEFT JOIN bookings b ON b.resource_id = r.id_no
         AND b.booking_status = 'Approved'
-        AND b.end_time > $1::timestampz AND b.start_time < $2::timestamptz
+        AND b.end_time > $1::timestamptz AND b.start_time < $2::timestamptz
       GROUP BY r.id_no
       ORDER BY r.id_no`,
       [range.from.toISOString(), range.to.toISOString()]
@@ -107,7 +107,7 @@ exports.utilization = async (req, res) => {
   const resources = result.rows.map((row) => ({
     ...row,
     booked_hours: Math.round(row.booked_hours * 10) / 10,
-    utiliation_percent: Math.min(100, Math.round((row.booked_hours / availableHours) * 1000) / 10), 
+    utilization_percent: Math.min(100, Math.round((row.booked_hours / availableHours) * 1000) / 10), 
   }));
   resources.sort((a, b) => b.utilization_percent); //busiest first
   res.json({
