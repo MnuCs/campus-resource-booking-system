@@ -6,6 +6,7 @@ node_modules/
 .env.*
 !.env.example
 .env.test
+!backend/.env.test.example
 
 # Logs
 logs/
