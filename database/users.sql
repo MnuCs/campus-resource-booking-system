@@ -1,23 +1,25 @@
-Create Table Users(
-username varchar(20)primary key,
-email varchar(40)unique not null,
-f_name varchar(15) not null,
-m_name varchar(15)  null,
-l_name varchar(15) not null,
-school varchar(4) null,
-dept varchar(4) null,
-user_role varchar(10) not null default 'User',
-password_hash varchar(255) not null,
-created_at TIMESTAMP DEFAULT current_timestamp,
-constraint chk_role
-    check(user_role in ('Admin', 'User', 'Staff')),
 
-constraint chk_email_format
-    check(email ~* '^[A-Za-z0-9._%+-]+@(students\.)?mnu\.ac\.ke$'),
+CREATE TABLE Users (
+    username VARCHAR(20) PRIMARY KEY,
+    email VARCHAR(40) UNIQUE NOT NULL,
+    full_name VARCHAR(60) NOT NULL,
+    school VARCHAR(4) NULL,
+    dept VARCHAR(5) NULL,
+    user_role VARCHAR(10) NOT NULL DEFAULT 'User',
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-constraint chk_school_dept check (
-    (school is null and dept is null)
-    or (school = 'SPAS' and dept = 'DCIT')
-    or (school = 'SHS' and dept = 'DNCS')
-    or (school = 'SBEH' and dept in ('DBA', 'DPPA', 'DCP'))
+    CONSTRAINT chk_role
+        CHECK (user_role IN ('Admin', 'User', 'Staff')),
+
+    CONSTRAINT chk_email_format
+        CHECK (email ~* '^[A-Za-z0-9._%+-]+@(students\.)?mnu\.ac\.ke$'),
+
+    CONSTRAINT chk_school_dept CHECK (
+        (school IS NULL AND dept IS NULL)
+        OR (school = 'SPAS' AND dept IN ('DEHES', 'DCIT'))
+        OR (school = 'SHS' AND dept = 'DNCS')
+        OR (school = 'SBEH' AND dept IN ('DBA', 'DPPA', 'DCP'))
+    )
 );
+
