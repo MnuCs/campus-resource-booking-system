@@ -55,13 +55,17 @@ export function Register() {
   const nav = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [f, setF] = useState({ email: '', first: '', middle: '', surname: '', username: '', password: '', confirm: '', school: '', dept: '' });
+  const [f, setF] = useState({ email: '', fullname: '', username: '', password: '', confirm: '', school: '', dept: '' });
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value, ...(k === 'school' ? { dept: '' } : {}) }));
   const mismatch = f.confirm !== '' && f.confirm !== f.password;
 
   const submit = async (e) => {
     e.preventDefault();
     if (f.password !== f.confirm) return;
+    if(f.fullname.trim().split(' ').length < 2) {
+      setError('Please enter your full name (first and last name).');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -82,9 +86,7 @@ export function Register() {
     <Card title="Create an account">
       <form onSubmit={submit}>
         {field('email', 'Email', { type: 'email', placeholder: '1234.5678@students.mnu.ac.ke' })}
-        {field('first', 'First name')}
-        {field('middle', 'Middle name (optional)')}
-        {field('surname', 'Surname')}
+        {field('fullname', 'Full name', { placeholder: 'First Middle Surname' })}
         {field('username', 'Username', { placeholder: 'Admission Number' })}
         {field('password', 'Password', { type: 'password', minLength: 8, autoComplete: 'new-password' })}
         {field('confirm', 'Confirm password', { type: 'password', autoComplete: 'new-password', 'aria-invalid': mismatch })}

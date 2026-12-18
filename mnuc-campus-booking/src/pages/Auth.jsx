@@ -18,7 +18,7 @@ export function Login() {
   const [p, setP] = useState('');
   const submit = (e) => {
     e.preventDefault();
-    setUser({ name: u, first: u, role: u.trim().toLowerCase() === 'admin' ? 'admin' : 'student' });
+      setUser({ ...au, first: (au.full_name || au.username || u.trim()).split(' ')[0] });
     nav('/dashboard');
   };
   return (

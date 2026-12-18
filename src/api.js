@@ -55,17 +55,18 @@ export async function login(username, password) {
 }
 
 export function register(f) {
-  const body = {
-    username: f.username,
-    email: f.email,
-    f_name: f.first,
-    l_name: f.surname,
-    school: f.school,
-    dept: f.dept || null, // only SPAS has departments
-    password: f.password,
-  };
-  if (f.middle) body.m_name = f.middle; // m_name is optional
-  return request('/api/auth/register', { method: 'POST', body, auth: false });
+  return request('/api/auth/register', {
+    method: 'POST',
+    auth: false,
+    body: {
+      username: f.username,
+      email: f.email,
+      full_name: f.fullName.trim(),
+      school: f.school,
+      dept: f.dept || null, // only SPAS has departments
+      password: f.password,
+    },
+  });
 }
 
 export const logout = () => clearToken();
